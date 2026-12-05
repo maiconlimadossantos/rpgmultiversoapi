@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listar Jogadores - RPG Multiverso</title>
+    <!-- Carregando Tailwind CSS para utilitários de layout responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            /* Fundo com a Yggdrasil cósmica e gradiente escuro, mantendo identidade visual */
+            background: linear-gradient(rgba(10, 15, 30, 0.72), rgba(10, 15, 30, 0.88)), 
+                        url('https://thumbs.dreamstime.com/b/yggdrasil-colorido-c%C3%B3smico-%C3%A1rvore-da-vida-na-mitologia-norse-mundial-dos-vikings-ai-generativo-m%C3%ADstica-298088582.jpg?w=992') no-repeat center center fixed;
+            background-size: cover;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .painel-lista {
+            background: rgba(255, 255, 255, 0.96);
+            color: #243949;
+            border-radius: 14px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+            width: 100%;
+            max-width: 920px;
+            padding: 32px;
+            box-sizing: border-box;
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        h1 {
+            color: #173d58;
+            margin-bottom: 4px;
+            font-size: 1.85rem;
+            font-weight: bold;
+        }
+        .subtitulo {
+            color: #697782;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 0.88rem;
+            color: #243949;
+        }
+        input, select {
+            box-sizing: border-box;
+            display: block;
+            margin-top: 4px;
+            padding: 9px 10px;
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            background-color: #ffffff;
+            color: #243949;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2b7fb1;
+            box-shadow: 0 0 0 2px rgba(43, 127, 177, 0.2);
+        }
+        .btn-primario {
+            background: #2b7fb1;
+            border: 0;
+            border-radius: 7px;
+            color: white;
+            cursor: pointer;
+            padding: 10px 16px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            transition: background 0.2s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+        .btn-primario:hover:not(:disabled) {
+            background: #1f5d84;
+        }
+        .btn-secundario {
+            background: #64748b;
+            border: 0;
+            border-radius: 7px;
+            color: white;
+            cursor: pointer;
+            padding: 10px 14px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+        .btn-secundario:hover:not(:disabled) {
+            background: #475569;
+        }
+        .btn-editar {
+            background: #2b7fb1;
+            color: #ffffff;
+            border: 0;
+            border-radius: 6px;
+            padding: 6px 11px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-editar:hover:not(:disabled) {
+            background: #1f5d84;
+        }
+        .btn-remover {
+            background: #9d3a28;
+            color: #ffffff;
+            border: 0;
+            border-radius: 6px;
+            padding: 6px 11px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-remover:hover:not(:disabled) {
+            background: #7c2c1d;
+        }
+        button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+        .mensagem {
+            margin-top: 14px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 0.92rem;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        .sucesso {
+            color: #166534;
+            background-color: #dcfce7;
+            border: 1px solid #bbf7d0;
+        }
+        .erro {
+            color: #9d3a28;
+            background-color: #fee2e2;
+            border: 1px solid #fecaca;
+        }
+        .aviso {
+            color: #854d0e;
+            background-color: #fef9c3;
+            border: 1px solid #fde047;
+        }
+        .badge-geracao {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            background: #e0f2fe;
+            color: #173d58;
+            border: 1px solid #bae6fd;
+        }
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 15, 30, 0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 50;
+            backdrop-filter: blur(3px);
+        }
+        .modal-card {
+            background: #ffffff;
+            color: #243949;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 480px;
+            padding: 24px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- Container raiz onde a aplicação React será montada -->
+    <div id="root" class="w-full flex justify-center"></div>
+
+    <!-- CDNs oficiais para React 18, ReactDOM 18 e Babel Standalone -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+
+    <!-- Código React transpilado no navegador pelo Babel -->
+    <script type="text/babel" data-presets="react">
+        const { useState, useEffect, useMemo } = React;
+
+        // Dados iniciais de demonstração caso a API /jogadores e o localStorage estejam vazios
+        const JOGADORES_INICIAIS = [
+            {
+                id: 1,
+                nome: "Arthur Pendragon",
+                apelido: "O Rei",
+                geracao: 2,
+                nivel: 12,
+                habilidade: "Excalibur Cósmica (Classe)"
+            },
+            {
+                id: 2,
+                nome: "Freya Valkyrie",
+                apelido: "Senhora dos Ventos",
+                geracao: 3,
+                nivel: 18,
+                habilidade: "Vanguarda do Clã (Clã)"
+            },
+            {
+                id: 3,
+                nome: "Kaelen das Cinzas",
+                apelido: "Nômade",
+                geracao: 1,
+                nivel: 5,
+                habilidade: "Instinto de Sobrevivência (Sobrevivência)"
+            }
+        ];
+
+        /**
+         * Retorna o nome legível e habilidade padrão de acordo com a geração
+         */
+        function obterDescricaoGeracao(geracao) {
+            const mapa = {
+                1: "1ª Geração (Sobrevivência)",
+                2: "2ª Geração (Classe)",
+                3: "3ª Geração (Clã)"
+            };
+            return mapa[Number(geracao)] || "Geração Desconhecida";
+        }
+
+        function gerarHabilidadePorGeracao(geracao, apelido) {
+            const ref = apelido && apelido.trim() ? apelido.trim() : "Herói";
+            if (Number(geracao) === 1) return `Resiliência de ${ref} (Sobrevivência)`;
+            if (Number(geracao) === 2) return `Maestria de ${ref} (Classe)`;
+            return `Legado de ${ref} (Clã)`;
+        }
+
+        /**
+         * Componente principal para Listar, Editar e Remover Jogadores
+         */
+        function ListarJogadoresApp() {
+            // Credenciais Basic Auth opcionais para chamadas autenticadas à API
+            const [usuario, setUsuario] = useState("");
+            const [senha, setSenha] = useState("");
+
+            // Lista de jogadores e filtros de busca
+            const [jogadores, setJogadores] = useState([]);
+            const [busca, setBusca] = useState("");
+            const [filtroGeracao, setFiltroGeracao] = useState("todas");
+
+            // Estados de carregamento e mensagens de feedback
+            const [carregando, setCarregando] = useState(false);
+            const [modoSimulado, setModoSimulado] = useState(false);
+            const [mensagem, setMensagem] = useState("");
+            const [tipoMsg, setTipoMsg] = useState("");
+
+            // Estado do modal de edição
+            const [jogadorEditando, setJogadorEditando] = useState(null);
+            const [formEdicao, setFormEdicao] = useState({
+                nome: "",
+                apelido: "",
+                geracao: "1",
+                nivel: "1"
+            });
+            const [salvandoEdicao, setSalvandoEdicao] = useState(false);
+
+            // Estado de confirmação de remoção inline ou em modal (evitando confirm())
+            const [confirmacaoRemocao, setConfirmacaoRemocao] = useState(null);
+            const [removendoId, setRemovendoId] = useState(null);
+
+            /**
+             * Monta os cabeçalhos HTTP, incluindo Basic Auth se usuário e senha forem informados
+             */
+            function montarHeaders(comJson = false) {
+                const headers = {};
+                if (comJson) {
+                    headers["Content-Type"] = "application/json";
+                }
+                if (usuario.trim() && senha.trim()) {
+                    headers["Authorization"] = "Basic " + btoa(usuario.trim() + ":" + senha.trim());
+                }
+                return headers;
+            }
+
+            /**
+             * Carrega jogadores da API GET /jogadores com fallback para localStorage / dados iniciais
+             */
+            async function carregarJogadores(silencioso = false) {
+                setCarregando(true);
+                if (!silencioso) {
+                    setMensagem("");
+                    setTipoMsg("");
+                }
+
+                try {
+                    const resposta = await fetch("/jogadores", {
+                        method: "GET",
+                        headers: montarHeaders(false)
+                    });
+
+                    if (resposta.status === 401) {
+                        setMensagem("Falha na autenticação ao buscar jogadores: Usuário ou senha inválidos.");
+                        setTipoMsg("erro");
+                        setCarregando(false);
+                        return;
+                    }
+
+                    const contentType = resposta.headers.get("content-type") || "";
+                    if (!resposta.ok || contentType.includes("text/html")) {
+                        throw new Error("API /jogadores não disponível no ambiente atual.");
+                    }
+
+                    const dados = await resposta.json();
+                    const listaNormalizada = Array.isArray(dados)
+                        ? dados
+                        : Array.isArray(dados.jogadores)
+                        ? dados.jogadores
+                        : [];
+
+                    setJogadores(listaNormalizada);
+                    setModoSimulado(false);
+                    if (!silencioso) {
+                        setMensagem("Lista de jogadores atualizada pela API.");
+                        setTipoMsg("sucesso");
+                    }
+                } catch (err) {
+                    // Fallback local para visualização sem backend ativo
+                    setModoSimulado(true);
+                    try {
+                        const salvosLocal = JSON.parse(localStorage.getItem("rpg_multiverso_jogadores") || "[]");
+                        if (Array.isArray(salvosLocal) && salvosLocal.length > 0) {
+                            const normalizados = salvosLocal.map((item, idx) => ({
+                                id: item.id || idx + 1,
+                                nome: item.nome,
+                                apelido: item.apelido,
+                                geracao: Number(item.geracao) || 1,
+                                nivel: Number(item.nivel) || 1,
+                                habilidade: item.habilidade || gerarHabilidadePorGeracao(item.geracao, item.apelido)
+                            }));
+                            setJogadores(normalizados);
+                        } else {
+                            setJogadores(JOGADORES_INICIAIS);
+                            localStorage.setItem("rpg_multiverso_jogadores", JSON.stringify(JOGADORES_INICIAIS));
+                        }
+                    } catch (storageErr) {
+                        setJogadores(JOGADORES_INICIAIS);
+                    }
+
+                    if (!silencioso) {
+                        setMensagem("API /jogadores não encontrada: exibindo dados locais de demonstração.");
+                        setTipoMsg("aviso");
+                    }
+                } finally {
+                    setCarregando(false);
+                }
+            }
+
+            useEffect(() => {
+                carregandoInicial();
+                async function carregandoInicial() {
+                    await carregarJogadores(true);
+                }
+            }, []);
+
+            /**
+             * Sincroniza alterações no localStorage quando operando em modo simulado
+             */
+            function salvarLocalmente(novaLista) {
+                setJogadores(novaLista);
+                try {
+                    localStorage.setItem("rpg_multiverso_jogadores", JSON.stringify(novaLista));
+                } catch (err) {
+                    // Ignora caso localStorage seja bloqueado
+                }
+            }
+
+            /**
+             * Abre o modal de edição preenchido com os dados do jogador selecionado
+             */
+            function abrirEdicao(jogador) {
+                setConfirmacaoRemocao(null);
+                setJogadorEditando(jogador);
+                setFormEdicao({
+                    nome: jogador.nome || "",
+                    apelido: jogador.apelido || "",
+                    geracao: String(jogador.geracao || 1),
+                    nivel: String(jogador.nivel || 1)
+                });
+            }
+
+            function fecharEdicao() {
+                if (!salvandoEdicao) {
+                    setJogadorEditando(null);
+                }
+            }
+
+            /**
+             * Salva as alterações do jogador (PUT /jogadores/:id com fallback local)
+             */
+            async function handleSalvarEdicao(e) {
+                e.preventDefault();
+                if (!jogadorEditando) return;
+
+                if (!formEdicao.nome.trim() || !formEdicao.apelido.trim()) {
+                    setMensagem("Nome e apelido são obrigatórios para editar o jogador.");
+                    setTipoMsg("erro");
+                    return;
+                }
+
+                const nivelNum = Math.max(1, parseInt(formEdicao.nivel, 10) || 1);
+                const geracaoNum = parseInt(formEdicao.geracao, 10) || 1;
+
+                const payloadAtualizado = {
+                    ...jogadorEditando,
+                    nome: formEdicao.nome.trim(),
+                    apelido: formEdicao.apelido.trim(),
+                    geracao: geracaoNum,
+                    nivel: nivelNum,
+                    habilidade: gerarHabilidadePorGeracao(geracaoNum, formEdicao.apelido)
+                };
+
+                setSalvandoEdicao(true);
+                setMensagem("Salvando alterações do jogador...");
+                setTipoMsg("");
+
+                try {
+                    const resposta = await fetch(`/jogadores/${jogadorEditando.id}`, {
+                        method: "PUT",
+                        headers: montarHeaders(true),
+                        body: JSON.stringify(payloadAtualizado)
+                    });
+
+                    if (resposta.status === 401) {
+                        setMensagem("Falha na autenticação ao editar: Usuário ou senha inválidos.");
+                        setTipoMsg("erro");
+                        setSalvandoEdicao(false);
+                        return;
+                    }
+
+                    const contentType = resposta.headers.get("content-type") || "";
+                    if (!resposta.ok || contentType.includes("text/html")) {
+                        throw new Error("Endpoint PUT indisponível no ambiente atual.");
+                    }
+
+                    const atualizada = jogadores.map(item =>
+                        item.id === jogadorEditando.id ? payloadAtualizado : item
+                    );
+                    setJogadores(atualizada);
+                    setJogadorEditando(null);
+                    setMensagem(`Jogador "${payloadAtualizado.nome}" atualizado com sucesso!`);
+                    setTipoMsg("sucesso");
+                } catch (err) {
+                    const atualizada = jogadores.map(item =>
+                        item.id === jogadorEditando.id ? payloadAtualizado : item
+                    );
+                    salvarLocalmente(atualizada);
+                    setJogadorEditando(null);
+                    setMensagem(`Jogador "${payloadAtualizado.nome}" atualizado (Modo Demonstração Local).`);
+                    setTipoMsg("sucesso");
+                } finally {
+                    setSalvandoEdicao(false);
+                }
+            }
+
+            /**
+             * Remove o jogador após confirmação explícita na interface (DELETE /jogadores/:id)
+             */
+            async function handleConfirmarRemocao(jogador) {
+                setRemovendoId(jogador.id);
+                setMensagem("Removendo jogador...");
+                setTipoMsg("");
+
+                try {
+                    const resposta = await fetch(`/jogadores/${jogador.id}`, {
+                        method: "DELETE",
+                        headers: montarHeaders(false)
+                    });
+
+                    if (resposta.status === 401) {
+                        setMensagem("Falha na autenticação ao remover: Usuário ou senha inválidos.");
+                        setTipoMsg("erro");
+                        setRemovendoId(null);
+                        setConfirmacaoRemocao(null);
+                        return;
+                    }
+
+                    const contentType = resposta.headers.get("content-type") || "";
+                    if (!resposta.ok || contentType.includes("text/html")) {
+                        throw new Error("Endpoint DELETE indisponível no ambiente atual.");
+                    }
+
+                    const restante = jogadores.filter(item => item.id !== jogador.id);
+                    setJogadores(restante);
+                    setConfirmacaoRemocao(null);
+                    setMensagem(`Jogador "${jogador.nome}" removido com sucesso.`);
+                    setTipoMsg("sucesso");
+                } catch (err) {
+                    const restante = jogadores.filter(item => item.id !== jogador.id);
+                    salvarLocalmente(restante);
+                    setConfirmacaoRemocao(null);
+                    setMensagem(`Jogador "${jogador.nome}" removido (Modo Demonstração Local).`);
+                    setTipoMsg("sucesso");
+                } finally {
+                    setRemovendoId(null);
+                }
+            }
+
+            // Filtra jogadores por texto (nome, apelido ou habilidade) e por geração
+            const jogadoresFiltrados = useMemo(() => {
+                return jogadores.filter(j => {
+                    const termo = busca.trim().toLowerCase();
+                    const bateTexto =
+                        !termo ||
+                        (j.nome && j.nome.toLowerCase().includes(termo)) ||
+                        (j.apelido && j.apelido.toLowerCase().includes(termo)) ||
+                        (j.habilidade && j.habilidade.toLowerCase().includes(termo));
+
+                    const bateGeracao =
+                        filtroGeracao === "todas" || String(j.geracao) === String(filtroGeracao);
+
+                    return bateTexto && bateGeracao;
+                });
+            }, [jogadores, busca, filtroGeracao]);
+
+            return (
+                <main className="painel-lista">
+                    {/* Cabeçalho principal e ação para cadastrar novo jogador */}
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
+                        <div>
+                            <h1>Jogadores do Multiverso</h1>
+                            <p className="subtitulo mb-0">
+                                Liste, edite atributos ou remova heróis cadastrados
+                                {modoSimulado && (
+                                    <span className="ml-2 text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">
+                                        Modo Local
+                                    </span>
+                                )}
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            <button
+                                type="button"
+                                className="btn-secundario"
+                                onClick={() => carregarJogadores(false)}
+                                disabled={carregando}
+                            >
+                                {carregando ? "Atualizando..." : "↻ Atualizar"}
+                            </button>
+                            <a href="cadastrar-jogador.html" className="btn-primario">
+                                + Novo Jogador
+                            </a>
+                        </div>
+                    </div>
+
+                    {/* Filtros de busca e geração */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                        <div className="md:col-span-2">
+                            <label htmlFor="campo-busca">Buscar por Nome, Apelido ou Habilidade</label>
+                            <input
+                                id="campo-busca"
+                                type="text"
+                                value={busca}
+                                onChange={e => setBusca(e.target.value)}
+                                placeholder="Ex: Arthur, Rei, Clã..."
+                            />
+                        </div>
+                        <div>
+                            <label htmlFor="filtro-geracao">Filtrar por Geração</label>
+                            <select
+                                id="filtro-geracao"
+                                value={filtroGeracao}
+                                onChange={e => setFiltroGeracao(e.target.value)}
+                            >
+                                <option value="todas">Todas as Gerações</option>
+                                <option value="1">1ª Geração (Sobrevivência)</option>
+                                <option value="2">2ª Geração (Classe)</option>
+                                <option value="3">3ª Geração (Clã)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {/* Credenciais opcionais de autenticação Basic Auth para API */}
+                    <details className="mt-4 bg-slate-50 border border-slate-200 rounded-lg p-3">
+                        <summary className="cursor-pointer text-sm font-bold text-slate-700">
+                            Autenticação da API (Opcional para modo local / Obrigatória se API exigir Basic Auth)
+                        </summary>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+                            <div>
+                                <label htmlFor="auth-usuario">Usuário da API</label>
+                                <input
+                                    id="auth-usuario"
+                                    type="text"
+                                    value={usuario}
+                                    onChange={e => setUsuario(e.target.value)}
+                                    autoComplete="username"
+                                    placeholder="Ex: admin"
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="auth-senha">Senha da API</label>
+                                <input
+                                    id="auth-senha"
+                                    type="password"
+                                    value={senha}
+                                    onChange={e => setSenha(e.target.value)}
+                                    autoComplete="current-password"
+                                    placeholder="Digite a senha"
+                                />
+                            </div>
+                        </div>
+                    </details>
+
+                    {/* Mensagem de feedback */}
+                    {mensagem && (
+                        <div className={`mensagem ${tipoMsg}`} role="alert">
+                            {mensagem}
+                        </div>
+                    )}
+
+                    {/* Tabela responsiva de jogadores */}
+                    <div className="mt-5 overflow-x-auto rounded-lg border border-slate-200">
+                        <table className="w-full text-left border-collapse min-w-[640px]">
+                            <thead>
+                                <tr className="bg-slate-100 text-[#173d58] text-xs uppercase tracking-wider border-b border-slate-200">
+                                    <th className="py-3 px-4">Jogador</th>
+                                    <th className="py-3 px-4">Apelido</th>
+                                    <th className="py-3 px-4">Geração</th>
+                                    <th className="py-3 px-4">Nível</th>
+                                    <th className="py-3 px-4">Habilidade</th>
+                                    <th className="py-3 px-4 text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-200 text-sm">
+                                {jogadoresFiltrados.length === 0 ? (
+                                    <tr>
+                                        <td colSpan="6" className="py-8 px-4 text-center text-slate-500">
+                                            Nenhum jogador encontrado com os filtros atuais.
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    jogadoresFiltrados.map(jogador => {
+                                        const pedindoConfirmacao = confirmacaoRemocao === jogador.id;
+                                        return (
+                                            <tr key={jogador.id} className="hover:bg-slate-50 transition-colors">
+                                                <td className="py-3 px-4 font-bold text-[#173d58]">
+                                                    {jogador.nome}
+                                                </td>
+                                                <td className="py-3 px-4 text-slate-700">
+                                                    {jogador.apelido}
+                                                </td>
+                                                <td className="py-3 px-4">
+                                                    <span className="badge-geracao">
+                                                        {obterDescricaoGeracao(jogador.geracao)}
+                                                    </span>
+                                                </td>
+                                                <td className="py-3 px-4 font-bold text-slate-800">
+                                                    Nv. {jogador.nivel}
+                                                </td>
+                                                <td className="py-3 px-4 text-slate-600">
+                                                    {jogador.habilidade || gerarHabilidadePorGeracao(jogador.geracao, jogador.apelido)}
+                                                </td>
+                                                <td className="py-3 px-4 text-right whitespace-nowrap">
+                                                    {pedindoConfirmacao ? (
+                                                        <div className="inline-flex items-center gap-2">
+                                                            <button
+                                                                type="button"
+                                                                className="btn-remover"
+                                                                disabled={removendoId === jogador.id}
+                                                                onClick={() => handleConfirmarRemocao(jogador)}
+                                                            >
+                                                                {removendoId === jogador.id ? "Removendo..." : "Confirmar"}
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                className="btn-secundario !py-1.5 !px-2.5 !text-xs"
+                                                                disabled={removendoId === jogador.id}
+                                                                onClick={() => setConfirmacaoRemocao(null)}
+                                                            >
+                                                                Cancelar
+                                                            </button>
+                                                        </div>
+                                                    ) : (
+                                                        <div className="inline-flex items-center gap-2">
+                                                            <button
+                                                                type="button"
+                                                                className="btn-editar"
+                                                                onClick={() => abrirEdicao(jogador)}
+                                                            >
+                                                                Editar
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                className="btn-remover"
+                                                                onClick={() => setConfirmacaoRemocao(jogador.id)}
+                                                            >
+                                                                Remover
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Rodapé informativo */}
+                    <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between text-xs text-slate-500 gap-2">
+                        <span>
+                            Exibindo {jogadoresFiltrados.length} de {jogadores.length} jogador(es)
+                        </span>
+                        <span>RPG Multiverso • Painel de Gerenciamento</span>
+                    </div>
+
+                    {/* Modal de Edição de Jogador */}
+                    {jogadorEditando && (
+                        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-edicao">
+                            <div className="modal-card">
+                                <h2 id="titulo-modal-edicao" className="text-xl font-bold text-[#173d58] mb-1">
+                                    Editar Jogador
+                                </h2>
+                                <p className="text-sm text-slate-500 mb-3">
+                                    Atualize os dados de <strong>{jogadorEditando.nome}</strong>
+                                </p>
+
+                                <form onSubmit={handleSalvarEdicao}>
+                                    <label htmlFor="edit-nome">Nome do Jogador</label>
+                                    <input
+                                        id="edit-nome"
+                                        type="text"
+                                        value={formEdicao.nome}
+                                        onChange={e => setFormEdicao({ ...formEdicao, nome: e.target.value })}
+                                        required
+                                    />
+
+                                    <label htmlFor="edit-apelido">Apelido</label>
+                                    <input
+                                        id="edit-apelido"
+                                        type="text"
+                                        value={formEdicao.apelido}
+                                        onChange={e => setFormEdicao({ ...formEdicao, apelido: e.target.value })}
+                                        required
+                                    />
+
+                                    <label htmlFor="edit-geracao">Geração</label>
+                                    <select
+                                        id="edit-geracao"
+                                        value={formEdicao.geracao}
+                                        onChange={e => setFormEdicao({ ...formEdicao, geracao: e.target.value })}
+                                    >
+                                        <option value="1">1ª Geração (Sobrevivência)</option>
+                                        <option value="2">2ª Geração (Classe)</option>
+                                        <option value="3">3ª Geração (Clã)</option>
+                                    </select>
+
+                                    <label htmlFor="edit-nivel">Nível</label>
+                                    <input
+                                        id="edit-nivel"
+                                        type="number"
+                                        min="1"
+                                        value={formEdicao.nivel}
+                                        onChange={e => setFormEdicao({ ...formEdicao, nivel: e.target.value })}
+                                        required
+                                    />
+
+                                    <div className="flex justify-end gap-3 mt-6">
+                                        <button
+                                            type="button"
+                                            className="btn-secundario"
+                                            onClick={fecharEdicao}
+                                            disabled={salvandoEdicao}
+                                        >
+                                            Cancelar
+                                        </button>
+                                        <button
+                                            type="submit"
+                                            className="btn-primario"
+                                            disabled={salvandoEdicao}
+                                        >
+                                            {salvandoEdicao ? "Salvando..." : "Salvar Alterações"}
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+                </main>
+            );
+        }
+
+        const rootElement = document.getElementById("root");
+        ReactDOM.createRoot(rootElement).render(<ListarJogadoresApp />);
+    </script>
+</body>
+</html>
