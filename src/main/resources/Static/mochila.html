@@ -6,9 +6,13 @@
     <title>Mochilas - RPG Multiverso</title>
     <style>
         body {
-            /* Fundo com a Yggdrasil cósmica e gradiente escuro */
-            background: linear-gradient(rgba(10, 15, 30, 0.70), rgba(10, 15, 30, 0.85)), 
-                        url('https://thumbs.dreamstime.com/b/yggdrasil-colorido-c%C3%B3smico-%C3%A1rvore-da-vida-na-mitologia-norse-mundial-dos-vikings-ai-generativo-m%C3%ADstica-298088582.jpg?w=992') no-repeat center center fixed;
+            /* Fundo com a Yggdrasil cósmica e gradiente escuro com fallback */
+            background: linear-gradient(rgba(10, 15, 30, 0.72), rgba(10, 15, 30, 0.88)),
+                        url('https://thumbs.dreamstime.com/b/yggdrasil-colorido-c%C3%B3smico-%C3%A1rvore-da-vida-na-mitologia-norse-mundial-dos-vikings-ai-generativo-m%C3%ADstica-298088582.jpg?w=992'),
+                        radial-gradient(circle at top, #1e3a5f, #090d16 75%);
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
             background-size: cover;
             color: #e2e8f0;
             font-family: Arial, sans-serif;
@@ -17,6 +21,8 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            padding: 16px;
+            box-sizing: border-box;
         }
         .painel {
             background: rgba(255, 255, 255, 0.96);
@@ -24,7 +30,7 @@
             border-radius: 14px;
             box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
             width: 100%;
-            max-width: 680px;
+            max-width: 760px;
             padding: 32px;
             box-sizing: border-box;
             backdrop-filter: blur(6px);
@@ -43,16 +49,200 @@
             font-weight: bold;
             transition: background 0.2s;
         }
-        button:hover { background: #1f5d84; }
-        ul { padding-left: 0; list-style: none; }
-        li { 
-            margin: 14px 0; 
-            background: #f8fafc; 
-            padding: 14px; 
-            border-radius: 6px; 
-            border-left: 4px solid #2b7fb1; 
+        button:hover:not(:disabled) { background: #1f5d84; }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        button.secundario {
+            background: #475569;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            margin: 8px 8px 0 0;
         }
-        .detalhes { display: block; color: #475569; font-size: 0.9rem; margin-top: 4px; }
+        button.secundario:hover:not(:disabled) { background: #334155; }
+        ul { padding-left: 0; list-style: none; }
+        li {
+            margin: 14px 0;
+            background: #f8fafc;
+            padding: 14px;
+            border-radius: 6px;
+            border-left: 4px solid #2b7fb1;
+        }
+        li.sobrecarregada {
+            border-left-color: #dc2626;
+            background: #fef2f2;
+        }
+        .cabecalho-mochila {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .badge {
+            font-size: 0.8rem;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 999px;
+        }
+        .badge-ok { background: #dcfce7; color: #166534; }
+        .badge-alerta { background: #fef3c7; color: #92400e; }
+        .badge-excedido { background: #fee2e2; color: #991b1b; }
+        .detalhes { display: block; color: #475569; font-size: 0.9rem; margin-top: 6px; }
+        .detalhes.sobrecarga { color: #b91c1c; font-weight: bold; }
+        .detalhes.dentro-limite { color: #15803d; font-weight: bold; }
+        .peso-barra-bg {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .peso-barra-fill {
+            height: 100%;
+            transition: width 0.25s ease;
+        }
+        .grafico-card {
+            margin: 16px 0;
+            padding: 16px;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+        }
+        .grafico-titulo {
+            margin: 0 0 12px 0;
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #173d58;
+        }
+        .grafico-linha {
+            margin-bottom: 12px;
+        }
+        .grafico-linha:last-child {
+            margin-bottom: 0;
+        }
+        .grafico-cabecalho {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #334155;
+            margin-bottom: 4px;
+            gap: 8px;
+        }
+        .grafico-svg {
+            width: 100%;
+            height: 18px;
+            display: block;
+        }
+        .lista-itens {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed #cbd5e1;
+            font-size: 0.88rem;
+            color: #334155;
+        }
+        .item-linha {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 8px;
+            margin: 6px 0;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+        }
+        .item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .item-sub {
+            font-size: 0.78rem;
+            color: #64748b;
+        }
+        .item-acoes {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        button.remover-item {
+            background: #dc2626;
+            color: #ffffff;
+            margin: 0;
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            border-radius: 5px;
+        }
+        button.remover-item:hover:not(:disabled) {
+            background: #b91c1c;
+        }
+        button.diminuir-item {
+            background: #d97706;
+            color: #ffffff;
+            margin: 0;
+            padding: 5px 8px;
+            font-size: 0.78rem;
+            border-radius: 5px;
+        }
+        button.diminuir-item:hover:not(:disabled) {
+            background: #b45309;
+        }
+        .form-item {
+            margin-top: 12px;
+            padding: 12px;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+        .form-item-titulo {
+            margin: 0 0 10px 0;
+            font-size: 0.88rem;
+            font-weight: bold;
+            color: #173d58;
+        }
+        .form-item-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 8px;
+            align-items: end;
+        }
+        @media (max-width: 600px) {
+            .form-item-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .campo-form {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .campo-form label {
+            font-size: 0.78rem;
+            font-weight: bold;
+            color: #334155;
+        }
+        .campo-form input {
+            padding: 7px 9px;
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+            font-size: 0.86rem;
+            color: #1e293b;
+            background: #ffffff;
+            box-sizing: border-box;
+            width: 100%;
+        }
+        .campo-form input:focus {
+            outline: 2px solid #2b7fb1;
+            border-color: #2b7fb1;
+        }
+        button.btn-form-add {
+            margin: 0;
+            padding: 8px 12px;
+            font-size: 0.84rem;
+            white-space: nowrap;
+        }
+        .erro { color: #b91c1c; }
         .voltar { display: inline-block; margin-top: 15px; color: #2b7fb1; text-decoration: none; font-weight: bold; }
     </style>
 </head>
@@ -63,56 +253,530 @@
     <script src="/bibliotecas/react-dom.development.js"></script>
     <script src="/bibliotecas/babel.min.js"></script>
 
-    <script type="text/babel" data-presets="react">
+    <script id="mochila-app-jsx" type="text/babel" data-presets="react">
         const { useState } = React;
+
+        // Codifica credenciais Basic Auth com suporte a caracteres UTF-8
+        function encodeBasicAuth(user, pass) {
+            const bytes = new TextEncoder().encode(`${user}:${pass}`);
+            let binary = "";
+            for (let i = 0; i < bytes.length; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return "Basic " + btoa(binary);
+        }
+
+        // Converte strings numéricas com vírgula ou ponto para número finito
+        function parseNumeroDecimal(valor) {
+            if (typeof valor === "number") return Number.isFinite(valor) ? valor : NaN;
+            if (typeof valor !== "string") return NaN;
+            const normalizado = valor.trim().replace(",", ".");
+            if (!normalizado) return NaN;
+            const numero = Number(normalizado);
+            return Number.isFinite(numero) ? numero : NaN;
+        }
+
+        // Extrai o peso unitário de um item de inventário
+        function obterPesoUnitario(item) {
+            if (!item || typeof item !== "object") return 0;
+            const bruto = item.peso ?? item.pesoKg ?? item.weight ?? 0;
+            const numero = parseNumeroDecimal(bruto);
+            return Number.isFinite(numero) && numero > 0 ? numero : 0;
+        }
+
+        // Extrai a quantidade inteira positiva de um item de inventário
+        function obterQuantidadeItem(item) {
+            if (!item || typeof item !== "object") return 1;
+            const qtd = Number(item.quantidade ?? 1);
+            return Number.isFinite(qtd) && qtd > 0 ? Math.floor(qtd) : 1;
+        }
+
+        // Calcula o peso total somando peso unitário * quantidade de cada item
+        function calcularPesoTotalItens(itens) {
+            if (!Array.isArray(itens)) return 0;
+            const total = itens.reduce((acc, item) => {
+                return acc + obterPesoUnitario(item) * obterQuantidadeItem(item);
+            }, 0);
+            return Number(total.toFixed(2));
+        }
+
+        // Formata valores em kg no padrão pt-BR
+        function formatarKg(valor) {
+            return Number(valor || 0).toLocaleString("pt-BR", {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // Gera uma chave única consistente para cada mochila
+        function obterChaveMochila(mochila, index) {
+            const base = mochila && mochila.id !== undefined && mochila.id !== null
+                ? String(mochila.id)
+                : (mochila?.nomeDono ?? "sem-dono");
+            return `${base}-${index}`;
+        }
+
+        // Gera uma chave única para cada item dentro de uma mochila
+        function obterChaveItem(item, index) {
+            const base = item && item.id !== undefined && item.id !== null
+                ? String(item.id)
+                : (item?.nome ?? item?.nomeItem ?? "item");
+            return `${base}-${index}`;
+        }
+
+        // Renderiza o gráfico comparativo de uso de peso por mochila
+        function GraficoMochilas({ mochilas }) {
+            if (!Array.isArray(mochilas) || mochilas.length === 0) return null;
+
+            return (
+                <section className="grafico-card" aria-label="Gráfico de uso de peso das mochilas">
+                    <h2 className="grafico-titulo">Gráfico de Limite de Peso por Mochila</h2>
+                    {mochilas.map((m, index) => {
+                        const chave = obterChaveMochila(m, index);
+                        const capacidade = Math.max(0, parseNumeroDecimal(m.capacidadeMaximaPeso ?? 0) || 0);
+                        const itens = Array.isArray(m.itens) ? m.itens : [];
+                        const pesoAtual = calcularPesoTotalItens(itens);
+                        const excedeu = capacidade > 0 && pesoAtual > capacidade;
+                        const quaseCheia = !excedeu && capacidade > 0 && (pesoAtual / capacidade) >= 0.8;
+                        const percentualReal = capacidade > 0 ? Math.round((pesoAtual / capacidade) * 100) : 0;
+                        const larguraBarra = Math.max(0, Math.min(100, percentualReal));
+                        const corBarra = excedeu ? "#dc2626" : quaseCheia ? "#d97706" : "#2b7fb1";
+
+                        return (
+                            <div key={chave} className="grafico-linha">
+                                <div className="grafico-cabecalho">
+                                    <strong>{m.nomeDono ?? "Sem dono"}</strong>
+                                    <span>
+                                        {formatarKg(pesoAtual)} kg / {formatarKg(capacidade)} kg ({percentualReal}%)
+                                    </span>
+                                </div>
+                                <svg
+                                    className="grafico-svg"
+                                    viewBox="0 0 100 18"
+                                    preserveAspectRatio="none"
+                                    role="img"
+                                    aria-label={`Uso de ${percentualReal}% da capacidade de ${m.nomeDono ?? "Sem dono"}`}
+                                >
+                                    <rect x="0" y="0" width="100" height="18" rx="9" fill="#e2e8f0" />
+                                    <rect x="0" y="0" width={larguraBarra} height="18" rx="9" fill={corBarra} />
+                                </svg>
+                            </div>
+                        );
+                    })}
+                </section>
+            );
+        }
 
         function MochilaApp() {
             const [mochilas, setMochilas] = useState([]);
             const [mensagem, setMensagem] = useState("");
+            const [isErro, setIsErro] = useState(false);
+            const [carregando, setCarregando] = useState(false);
+            const [buscou, setBuscou] = useState(false);
+            const [expandidas, setExpandidas] = useState({});
+            const [formularios, setFormularios] = useState({});
 
+            // Carrega as mochilas da API com autenticação Basic Auth
             async function carregarMochilas() {
-                const user = prompt("Usuário:");
-                const pass = prompt("Senha:");
-                if (!user || !pass) return;
+                const user = window.prompt("Usuário:");
+                if (user === null) return;
+                const pass = window.prompt("Senha:");
+                if (pass === null) return;
 
+                if (!user.trim() || !pass) {
+                    setIsErro(true);
+                    setMensagem("Informe usuário e senha válidos.");
+                    return;
+                }
+
+                setCarregando(true);
+                setIsErro(false);
                 setMensagem("Carregando mochilas...");
+
                 try {
                     const res = await fetch("/mochilas", {
-                        headers: { "Authorization": "Basic " + btoa(user + ":" + pass) }
+                        headers: {
+                            "Authorization": encodeBasicAuth(user.trim(), pass),
+                            "Accept": "application/json"
+                        }
                     });
-                    if (!res.ok) throw new Error("Erro ao buscar mochilas");
-                    const dados = await res.json();
-                    setMochilas(dados);
-                    setMensagem("");
+
+                    if (res.status === 401 || res.status === 403) {
+                        throw new Error("Usuário ou senha inválidos.");
+                    }
+                    if (!res.ok) {
+                        throw new Error(`Falha ao buscar mochilas (HTTP ${res.status}).`);
+                    }
+
+                    const texto = await res.text();
+                    const dados = texto ? JSON.parse(texto) : [];
+                    const lista = Array.isArray(dados) ? dados : [];
+
+                    setMochilas(lista);
+                    setBuscou(true);
+                    setMensagem(lista.length === 0 ? "Nenhuma mochila encontrada." : "");
                 } catch (err) {
-                    setMensagem("Erro de autenticação ou conexão.");
+                    setIsErro(true);
+                    setMensagem(err.message || "Erro de autenticação ou conexão.");
+                } finally {
+                    setCarregando(false);
                 }
+            }
+
+            // Alterna a visibilidade da lista de itens e do formulário embutido
+            function alternarItens(chave) {
+                setExpandidas(prev => ({ ...prev, [chave]: !prev[chave] }));
+            }
+
+            // Atualiza os campos do formulário de uma mochila específica
+            function atualizarCampoForm(chaveMochila, campo, valor) {
+                setFormularios(prev => {
+                    const atual = prev[chaveMochila] || { nome: "", peso: "", quantidade: "1" };
+                    return {
+                        ...prev,
+                        [chaveMochila]: {
+                            ...atual,
+                            [campo]: valor
+                        }
+                    };
+                });
+            }
+
+            // Valida e adiciona um novo item à mochila respeitando a capacidade máxima de peso
+            function adicionarItemFormulario(event, chaveMochila) {
+                event.preventDefault();
+
+                const formAtual = formularios[chaveMochila] || { nome: "", peso: "", quantidade: "1" };
+                const nomeLimpo = String(formAtual.nome || "").trim();
+                const peso = parseNumeroDecimal(formAtual.peso);
+                const quantidadeRaw = parseNumeroDecimal(formAtual.quantidade);
+                const quantidade = Number.isInteger(quantidadeRaw) ? quantidadeRaw : NaN;
+
+                if (!nomeLimpo) {
+                    setIsErro(true);
+                    setMensagem("Informe o nome do item.");
+                    return;
+                }
+                if (!Number.isFinite(peso) || peso <= 0) {
+                    setIsErro(true);
+                    setMensagem("Informe um peso unitário válido maior que zero (em kg).");
+                    return;
+                }
+                if (!Number.isFinite(quantidade) || quantidade <= 0) {
+                    setIsErro(true);
+                    setMensagem("Informe uma quantidade inteira válida maior que zero.");
+                    return;
+                }
+
+                const indiceAlvo = mochilas.findIndex((m, idx) => obterChaveMochila(m, idx) === chaveMochila);
+                if (indiceAlvo === -1) return;
+
+                const mochilaAlvo = mochilas[indiceAlvo];
+                const capacidade = Math.max(0, parseNumeroDecimal(mochilaAlvo.capacidadeMaximaPeso ?? 0) || 0);
+                const itensAtuais = Array.isArray(mochilaAlvo.itens) ? mochilaAlvo.itens : [];
+                const pesoAtual = calcularPesoTotalItens(itensAtuais);
+                const pesoUnitArredondado = Number(peso.toFixed(2));
+                const pesoNovoLote = Number((pesoUnitArredondado * quantidade).toFixed(2));
+                const novoPesoTotal = Number((pesoAtual + pesoNovoLote).toFixed(2));
+                const donoLabel = mochilaAlvo.nomeDono ?? "Sem dono";
+
+                if (capacidade > 0 && pesoUnitArredondado > capacidade) {
+                    setIsErro(true);
+                    setMensagem(
+                        `O item "${nomeLimpo}" (${formatarKg(pesoUnitArredondado)} kg/un) excede a capacidade máxima da mochila de ${donoLabel} (${formatarKg(capacidade)} kg).`
+                    );
+                    return;
+                }
+
+                if (capacidade > 0 && novoPesoTotal > capacidade) {
+                    setIsErro(true);
+                    setMensagem(
+                        `Limite de peso excedido na mochila de ${donoLabel}: ${formatarKg(novoPesoTotal)} kg / ${formatarKg(capacidade)} kg.`
+                    );
+                    return;
+                }
+
+                const novoItem = {
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                    nome: nomeLimpo,
+                    peso: pesoUnitArredondado,
+                    quantidade
+                };
+
+                setMochilas(prev =>
+                    prev.map((m, idx) => {
+                        if (idx !== indiceAlvo) return m;
+                        const listaAtual = Array.isArray(m.itens) ? m.itens : [];
+                        return {
+                            ...m,
+                            itens: [...listaAtual, novoItem]
+                        };
+                    })
+                );
+
+                setFormularios(prev => ({
+                    ...prev,
+                    [chaveMochila]: { nome: "", peso: "", quantidade: "1" }
+                }));
+                setExpandidas(prev => ({ ...prev, [chaveMochila]: true }));
+                setIsErro(false);
+                setMensagem(`Item "${nomeLimpo}" (x${quantidade}) adicionado à mochila de ${donoLabel}.`);
+            }
+
+            // Diminui em 1 unidade ou remove completamente o item quando a quantidade chega a zero
+            function diminuirQuantidadeItem(chaveMochila, chaveItem) {
+                const indiceMochila = mochilas.findIndex((m, idx) => obterChaveMochila(m, idx) === chaveMochila);
+                if (indiceMochila === -1) return;
+
+                const mochilaAlvo = mochilas[indiceMochila];
+                const itensAtuais = Array.isArray(mochilaAlvo.itens) ? mochilaAlvo.itens : [];
+                const itemAlvo = itensAtuais.find((item, idx) => obterChaveItem(item, idx) === chaveItem);
+                if (!itemAlvo) return;
+
+                const qtdAtual = obterQuantidadeItem(itemAlvo);
+                const nomeItem = itemAlvo.nome ?? itemAlvo.nomeItem ?? "Item";
+                const donoLabel = mochilaAlvo.nomeDono ?? "Sem dono";
+
+                setMochilas(prev =>
+                    prev.map((m, idx) => {
+                        if (idx !== indiceMochila) return m;
+                        const listaAtual = Array.isArray(m.itens) ? m.itens : [];
+                        const proximaLista = [];
+
+                        listaAtual.forEach((item, i) => {
+                            if (obterChaveItem(item, i) !== chaveItem) {
+                                proximaLista.push(item);
+                                return;
+                            }
+                            const qtd = obterQuantidadeItem(item);
+                            if (qtd > 1) {
+                                proximaLista.push({
+                                    ...item,
+                                    quantidade: qtd - 1
+                                });
+                            }
+                        });
+
+                        return {
+                            ...m,
+                            itens: proximaLista
+                        };
+                    })
+                );
+
+                setIsErro(false);
+                setMensagem(
+                    qtdAtual > 1
+                        ? `Quantidade de "${nomeItem}" reduzida para ${qtdAtual - 1} na mochila de ${donoLabel}.`
+                        : `Item "${nomeItem}" removido da mochila de ${donoLabel}.`
+                );
+            }
+
+            // Remove o item inteiro da mochila
+            function removerItemCompleto(chaveMochila, chaveItem) {
+                const indiceMochila = mochilas.findIndex((m, idx) => obterChaveMochila(m, idx) === chaveMochila);
+                if (indiceMochila === -1) return;
+
+                const mochilaAlvo = mochilas[indiceMochila];
+                const itensAtuais = Array.isArray(mochilaAlvo.itens) ? mochilaAlvo.itens : [];
+                const itemAlvo = itensAtuais.find((item, idx) => obterChaveItem(item, idx) === chaveItem);
+                const nomeItem = itemAlvo?.nome ?? itemAlvo?.nomeItem ?? "Item";
+                const donoLabel = mochilaAlvo.nomeDono ?? "Sem dono";
+
+                setMochilas(prev =>
+                    prev.map((m, idx) => {
+                        if (idx !== indiceMochila) return m;
+                        const listaAtual = Array.isArray(m.itens) ? m.itens : [];
+                        return {
+                            ...m,
+                            itens: listaAtual.filter((item, i) => obterChaveItem(item, i) !== chaveItem)
+                        };
+                    })
+                );
+
+                setIsErro(false);
+                setMensagem(`Item "${nomeItem}" removido da mochila de ${donoLabel}.`);
             }
 
             return (
                 <main className="painel">
                     <h1>Gerenciamento de Mochilas</h1>
-                    <p className="subtitulo">Controle de inventário e limites de peso</p>
+                    <p className="subtitulo">Controle de inventário, formulário de itens e limites de peso</p>
 
-                    <button onClick={carregarMochilas}>Carregar Mochilas</button>
-                    {mensagem && <p><strong>{mensagem}</strong></p>}
+                    <button onClick={carregarMochilas} disabled={carregando}>
+                        {carregando ? "Carregando..." : "Carregar Mochilas"}
+                    </button>
+
+                    {mensagem && (
+                        <p className={isErro ? "erro" : ""}>
+                            <strong>{mensagem}</strong>
+                        </p>
+                    )}
+
+                    <GraficoMochilas mochilas={mochilas} />
 
                     <ul>
-                        {mochilas.map(m => (
-                            <li key={m.id}>
-                                <strong>Dono: {m.nomeDono}</strong>
-                                <span className="detalhes">Capacidade Máxima: {m.capacidadeMaximaPeso} kg</span>
-                                <span className="detalhes">Itens Guardados: {m.itens ? m.itens.length : 0}</span>
-                            </li>
-                        ))}
+                        {mochilas.map((m, index) => {
+                            const chave = obterChaveMochila(m, index);
+                            const capacidade = Math.max(0, parseNumeroDecimal(m.capacidadeMaximaPeso ?? 0) || 0);
+                            const itens = Array.isArray(m.itens) ? m.itens : [];
+                            const pesoAtual = calcularPesoTotalItens(itens);
+                            const excedeu = capacidade > 0 && pesoAtual > capacidade;
+                            const quaseCheia = !excedeu && capacidade > 0 && (pesoAtual / capacidade) >= 0.8;
+                            const percentualReal = capacidade > 0 ? Math.round((pesoAtual / capacidade) * 100) : 0;
+                            const larguraBarra = Math.max(0, Math.min(100, percentualReal));
+                            const diferencaPeso = Number((capacidade - pesoAtual).toFixed(2));
+                            const totalUnidades = itens.reduce((acc, item) => acc + obterQuantidadeItem(item), 0);
+                            const mostrarItens = !!expandidas[chave];
+                            const formAtual = formularios[chave] || { nome: "", peso: "", quantidade: "1" };
+                            const corBarra = excedeu ? "#dc2626" : quaseCheia ? "#d97706" : "#2b7fb1";
+
+                            return (
+                                <li key={chave} className={excedeu ? "sobrecarregada" : ""}>
+                                    <div className="cabecalho-mochila">
+                                        <strong>Dono: {m.nomeDono ?? "Sem dono"}</strong>
+                                        {excedeu && <span className="badge badge-excedido">Limite Excedido</span>}
+                                        {quaseCheia && <span className="badge badge-alerta">Próximo do Limite</span>}
+                                        {!excedeu && !quaseCheia && capacidade > 0 && (
+                                            <span className="badge badge-ok">Dentro do Limite</span>
+                                        )}
+                                    </div>
+
+                                    <span className="detalhes">
+                                        Peso Atual: <strong>{formatarKg(pesoAtual)} kg</strong> / Limite: <strong>{formatarKg(capacidade)} kg</strong> ({percentualReal}%)
+                                    </span>
+
+                                    {capacidade > 0 && (
+                                        <span className={`detalhes ${excedeu ? "sobrecarga" : "dentro-limite"}`}>
+                                            {excedeu
+                                                ? `Excesso de peso: +${formatarKg(Math.abs(diferencaPeso))} kg acima do limite`
+                                                : `Margem disponível: ${formatarKg(diferencaPeso)} kg`}
+                                        </span>
+                                    )}
+
+                                    <span className="detalhes">
+                                        Itens Guardados: {itens.length} tipo(s) ({totalUnidades} unidade(s))
+                                    </span>
+
+                                    <div className="peso-barra-bg" aria-label="Barra de limite de peso da mochila">
+                                        <div
+                                            className="peso-barra-fill"
+                                            style={{ width: `${larguraBarra}%`, backgroundColor: corBarra }}
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <button
+                                            type="button"
+                                            className="secundario"
+                                            onClick={() => alternarItens(chave)}
+                                        >
+                                            {mostrarItens ? "Ocultar Lista de Itens" : `Listar Itens (${itens.length})`}
+                                        </button>
+                                    </div>
+
+                                    <form className="form-item" onSubmit={e => adicionarItemFormulario(e, chave)}>
+                                        <p className="form-item-titulo">Adicionar Item à Mochila</p>
+                                        <div className="form-item-grid">
+                                            <div className="campo-form">
+                                                <label htmlFor={`nome-${chave}`}>Nome do item</label>
+                                                <input
+                                                    id={`nome-${chave}`}
+                                                    type="text"
+                                                    placeholder="Ex.: Poção de Cura"
+                                                    value={formAtual.nome}
+                                                    onChange={e => atualizarCampoForm(chave, "nome", e.target.value)}
+                                                />
+                                            </div>
+                                            <div className="campo-form">
+                                                <label htmlFor={`peso-${chave}`}>Peso (kg)</label>
+                                                <input
+                                                    id={`peso-${chave}`}
+                                                    type="text"
+                                                    inputMode="decimal"
+                                                    placeholder="Ex.: 0.5"
+                                                    value={formAtual.peso}
+                                                    onChange={e => atualizarCampoForm(chave, "peso", e.target.value)}
+                                                />
+                                            </div>
+                                            <div className="campo-form">
+                                                <label htmlFor={`qtd-${chave}`}>Quantidade</label>
+                                                <input
+                                                    id={`qtd-${chave}`}
+                                                    type="number"
+                                                    min="1"
+                                                    step="1"
+                                                    value={formAtual.quantidade}
+                                                    onChange={e => atualizarCampoForm(chave, "quantidade", e.target.value)}
+                                                />
+                                            </div>
+                                            <button type="submit" className="btn-form-add">
+                                                + Adicionar
+                                            </button>
+                                        </div>
+                                    </form>
+
+                                    {mostrarItens && (
+                                        <div className="lista-itens">
+                                            {itens.length === 0 ? (
+                                                <span>Nenhum item cadastrado nesta mochila.</span>
+                                            ) : (
+                                                itens.map((item, i) => {
+                                                    const chaveItem = obterChaveItem(item, i);
+                                                    const nomeItem = item.nome ?? item.nomeItem ?? `Item ${i + 1}`;
+                                                    const pesoUnit = obterPesoUnitario(item);
+                                                    const qtd = obterQuantidadeItem(item);
+                                                    const subtotal = Number((pesoUnit * qtd).toFixed(2));
+
+                                                    return (
+                                                        <div key={chaveItem} className="item-linha">
+                                                            <div className="item-info">
+                                                                <strong>{nomeItem} (x{qtd})</strong>
+                                                                <span className="item-sub">
+                                                                    Subtotal: {formatarKg(subtotal)} kg ({formatarKg(pesoUnit)} kg/un)
+                                                                </span>
+                                                            </div>
+                                                            <div className="item-acoes">
+                                                                <button
+                                                                    type="button"
+                                                                    className="diminuir-item"
+                                                                    onClick={() => diminuirQuantidadeItem(chave, chaveItem)}
+                                                                    title="Diminuir 1 unidade"
+                                                                >
+                                                                    -1
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    className="remover-item"
+                                                                    onClick={() => removerItemCompleto(chave, chaveItem)}
+                                                                >
+                                                                    Remover
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })
+                                            )}
+                                        </div>
+                                    )}
+                                </li>
+                            );
+                        })}
                     </ul>
+
+                    {!carregando && buscou && mochilas.length === 0 && !isErro && (
+                        <p className="detalhes">Nenhum registro retornado pelo servidor.</p>
+                    )}
 
                     <a className="voltar" href="/">← Voltar para a tela principal</a>
                 </main>
             );
         }
 
-        ReactDOM.createRoot(document.getElementById("root")).render(<MochilaApp />);
+        const rootElement = document.getElementById("root");
+        if (rootElement && window.React && window.ReactDOM) {
+            ReactDOM.createRoot(rootElement).render(<MochilaApp />);
+        }
     </script>
 </body>
 </html>
